@@ -1,18 +1,94 @@
 /**
- * ULTIM Design System — "Arena Night"
+ * ULTIM Design System — Arena Night / Arena Daylight
  *
  * The visual language is lifted from the Sports-Arena design handoff:
- * a single near-black stage (#0A0B0D), charcoal surfaces (#121417/#191B1F),
- * hairline structural borders (#2B2D32), warm paper typography (#F6F2EA)
- * and one functional arena orange (#FF6A1A).
+ * a near-black stage, charcoal surfaces, hairline structural borders, warm
+ * paper typography and one functional arena orange. Arena Daylight maps each
+ * token onto warm paper and white cards so the same components work in light.
  *
  * Typography is the identity: Barlow Condensed for oversized, tightly
  * tracked uppercase display type; Manrope for all functional body copy.
  * Corners are either gently rounded (10–22px) or fully pill-shaped.
  */
 
+import { StyleSheet } from 'react-native';
+
 // ─── Core tokens ─────────────────────────────────────────────────────────────
-export const COLORS = {
+export type ThemeMode = 'dark' | 'light';
+
+export type ThemeColors = {
+  background: string;
+  night: string;
+  surface: string;
+  surfaceDim: string;
+  surfaceBright: string;
+  surfaceLowest: string;
+  surfaceLow: string;
+  surfaceContainer: string;
+  surfaceHigh: string;
+  surfaceHighest: string;
+
+  onSurface: string;
+  onSurfaceVariant: string;
+  onBackground: string;
+  textMuted: string;
+  muted: string;
+  meta: string;
+  paper: string;
+  paperDim: string;
+
+  primary: string;
+  primaryHot: string;
+  primaryContainer: string;
+  primaryMuted: string;
+  primaryBorder: string;
+  onPrimary: string;
+  onPrimaryMuted: string;
+
+  secondary: string;
+  secondaryContainer: string;
+  onSecondary: string;
+  gold: string;
+  goldSoft: string;
+  goldDeep: string;
+  goldPanel: string;
+  goldBorder: string;
+  ink: string;
+  inkSoft: string;
+  inkFaint: string;
+
+  tertiary: string;
+  tertiaryContainer: string;
+  onTertiary: string;
+
+  error: string;
+  errorContainer: string;
+  errorMuted: string;
+  errorBorder: string;
+  success: string;
+  successContainer: string;
+  successBorder: string;
+  info: string;
+  outline: string;
+  outlineVariant: string;
+  border: string;
+  line: string;
+  lineSoft: string;
+
+  glass: string;
+  glassHigh: string;
+  glassBorder: string;
+  emberPanel: string;
+  emberBorder: string;
+
+  cardOverlayGradientStart: string;
+  cardOverlayGradientEnd: string;
+  /** Text/icons that sit on top of photos or dark scrims (never theme-flipped). */
+  onImage: string;
+};
+
+/** Arena Night — the original near-black stage. */
+export const DARK_COLORS: ThemeColors = {
   // Surfaces
   background: '#0A0B0D',
   night: '#0A0B0D',
@@ -42,6 +118,7 @@ export const COLORS = {
   primaryMuted: 'rgba(255,106,26,0.12)',
   primaryBorder: 'rgba(255,106,26,0.42)',
   onPrimary: '#0A0B0D',
+  onPrimaryMuted: 'rgba(10,11,13,0.65)',
 
   // Supporting accents (status only — orange remains the brand accent)
   secondary: '#FF8A50',
@@ -63,8 +140,11 @@ export const COLORS = {
   // Utility & status
   error: '#F3727F',
   errorContainer: '#2B1214',
+  errorMuted: 'rgba(243,114,127,0.12)',
+  errorBorder: 'rgba(243,114,127,0.30)',
   success: '#7BD99A',
   successContainer: 'rgba(123,217,154,0.10)',
+  successBorder: 'rgba(123,217,154,0.28)',
   info: '#7AA7FF',
   outline: '#2B2D32',
   outlineVariant: '#202227',
@@ -79,9 +159,139 @@ export const COLORS = {
   emberPanel: '#17110D',
   emberBorder: 'rgba(255,106,26,0.42)',
 
-  // Imagery overlays
+  // Imagery overlays (kept dark so photo captions stay legible)
   cardOverlayGradientStart: 'transparent',
   cardOverlayGradientEnd: 'rgba(10,11,13,0.94)',
+  onImage: '#F6F2EA',
+};
+
+/** Arena Daylight — warm paper, white cards and a deeper orange for contrast. */
+export const LIGHT_COLORS: ThemeColors = {
+  // Surfaces
+  background: '#F7F3EC',
+  night: '#F7F3EC',
+  surface: '#FFFFFF',
+  surfaceDim: '#F1ECE3',
+  surfaceBright: '#FBF8F2',
+  surfaceLowest: '#F7F3EC',
+  surfaceLow: '#F3EEE6',
+  surfaceContainer: '#FFFFFF',
+  surfaceHigh: '#EAE4D9',
+  surfaceHighest: '#DDD6C9',
+
+  // Text
+  onSurface: '#191A1E',
+  onSurfaceVariant: '#45413B',
+  onBackground: '#191A1E',
+  textMuted: '#6B665E',
+  muted: '#6B665E',
+  meta: '#756F65',
+  paper: '#191A1E',
+  paperDim: '#45413B',
+
+  // Arena orange (deeper on paper so small labels keep their contrast)
+  primary: '#C24400',
+  primaryHot: '#B23B00',
+  primaryContainer: '#FF8A50',
+  primaryMuted: 'rgba(194,68,0,0.10)',
+  primaryBorder: 'rgba(194,68,0,0.35)',
+  onPrimary: '#FFFFFF',
+  onPrimaryMuted: 'rgba(255,255,255,0.72)',
+
+  // Supporting accents
+  secondary: '#C24400',
+  secondaryContainer: 'rgba(194,68,0,0.10)',
+  onSecondary: '#FFFFFF',
+  gold: '#C24400',
+  goldSoft: '#FF8A50',
+  goldDeep: '#C24400',
+  goldPanel: 'rgba(194,68,0,0.10)',
+  goldBorder: 'rgba(194,68,0,0.30)',
+  ink: '#191A1E',
+  inkSoft: 'rgba(25,26,30,0.62)',
+  inkFaint: 'rgba(25,26,30,0.45)',
+
+  tertiary: '#8A4B1E',
+  tertiaryContainer: '#FFF0E3',
+  onTertiary: '#FFFFFF',
+
+  // Utility & status
+  error: '#C93A4A',
+  errorContainer: '#FBE7E9',
+  errorMuted: 'rgba(201,58,74,0.10)',
+  errorBorder: 'rgba(201,58,74,0.28)',
+  success: '#1F8A4C',
+  successContainer: 'rgba(31,138,76,0.10)',
+  successBorder: 'rgba(31,138,76,0.28)',
+  info: '#2F6FDB',
+  outline: '#DCD5C8',
+  outlineVariant: '#E7E1D6',
+  border: '#DCD5C8',
+  line: '#DCD5C8',
+  lineSoft: '#EBE5DA',
+
+  // Flat surface aliases
+  glass: '#FFFFFF',
+  glassHigh: '#FFFFFF',
+  glassBorder: '#E7E1D6',
+  emberPanel: '#FFF1E7',
+  emberBorder: 'rgba(194,68,0,0.35)',
+
+  // Imagery overlays (kept dark so photo captions stay legible)
+  cardOverlayGradientStart: 'transparent',
+  cardOverlayGradientEnd: 'rgba(10,11,13,0.94)',
+  onImage: '#F6F2EA',
+};
+
+export const THEME_PALETTES: Record<ThemeMode, ThemeColors> = {
+  dark: DARK_COLORS,
+  light: LIGHT_COLORS,
+};
+
+let activeThemeMode: ThemeMode = 'dark';
+
+export const setActiveThemeMode = (mode: ThemeMode) => {
+  activeThemeMode = mode;
+};
+
+export const getActiveThemeMode = (): ThemeMode => activeThemeMode;
+
+export const getActiveColors = (): ThemeColors => THEME_PALETTES[activeThemeMode];
+
+/**
+ * COLORS is a Proxy over the active palette. Reading it during render always
+ * returns the current theme, so screens can stay concise while still being
+ * theme-aware. Pair it with `createThemedStyles` for StyleSheet objects.
+ */
+export const COLORS: ThemeColors = new Proxy({} as ThemeColors, {
+  get: (_target, prop: string) => (getActiveColors() as any)[prop],
+});
+
+/**
+ * Lazy, per-theme StyleSheet cache. The factory runs the first time a style
+ * is accessed in a given theme; switching themes swaps to that theme's sheet.
+ * This lets existing module-level `styles.xyz` call sites stay unchanged.
+ */
+export const createThemedStyles = <T extends Record<string, any>>(factory: () => T): T => {
+  const cache = new Map<ThemeMode, T>();
+  const resolve = (): T => {
+    let sheet = cache.get(activeThemeMode);
+    if (!sheet) {
+      sheet = StyleSheet.create(factory() as any) as T;
+      cache.set(activeThemeMode, sheet);
+    }
+    return sheet;
+  };
+
+  return new Proxy({} as T, {
+    get: (_target, prop) => (resolve() as any)[prop],
+    has: (_target, prop) => prop in (resolve() as any),
+    ownKeys: () => Reflect.ownKeys(resolve() as any),
+    getOwnPropertyDescriptor: (_target, prop) => {
+      const descriptor = Object.getOwnPropertyDescriptor(resolve() as any, prop);
+      return descriptor ? { ...descriptor, configurable: true } : undefined;
+    },
+  });
 };
 
 // ─── Gradients ───────────────────────────────────────────────────────────────

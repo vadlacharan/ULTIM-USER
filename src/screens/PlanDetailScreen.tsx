@@ -12,7 +12,7 @@ import {
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { getActivityIcon } from '../utils/activityIcons';
 import { useApp } from '../context/AppContext';
 import { AppBackground } from '../components/Background';
@@ -167,7 +167,7 @@ export const PlanDetailScreen: React.FC<PlanDetailScreenProps> = ({ route, navig
         ) : (
           <>
             <Animated.View entering={FadeInDown.delay(40).duration(340).damping(24)}>
-              <View style={[styles.passHero, { borderColor: 'rgba(255,106,26,0.5)' }]}>
+              <View style={[styles.passHero, { borderColor: COLORS.primaryBorder }]}>
                 <View style={styles.passTopline}>
                   <View style={styles.passTag}>
                     <Text style={styles.passTagText}>
@@ -328,7 +328,7 @@ export const PlanDetailScreen: React.FC<PlanDetailScreenProps> = ({ route, navig
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderWidth: 1,
     borderRadius: RADIUS.panel,
-    backgroundColor: '#17110D',
+    backgroundColor: COLORS.emberPanel,
   },
   passTopline: {
     flexDirection: 'row',
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     gap: 3,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: COLORS.surfaceHigh,
   },
   passValue: {
     color: COLORS.paper,
@@ -648,4 +648,4 @@ const styles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 0.8,
   },
-});
+}));

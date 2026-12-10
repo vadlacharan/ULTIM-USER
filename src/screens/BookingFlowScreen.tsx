@@ -12,7 +12,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import Animated, { FadeInDown, SlideInRight } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { SwipeToBook } from '../components/SwipeToBook';
 import { CreditIcon } from '../components/CreditIcon';
 import { useApp } from '../context/AppContext';
@@ -51,6 +51,33 @@ interface SlotItem {
   time: string;
   rawTime: string;
 }
+
+/**
+ * A slot cannot be booked once its start time has arrived. Only today's
+ * sessions are affected — future days stay fully open.
+ */
+const isPastSlotForDate = (rawTime: string | undefined, isoDate: string): boolean => {
+  if (!rawTime) return false;
+  const match = rawTime.match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return false;
+
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate()
+  ).padStart(2, '0')}`;
+  if (isoDate !== todayIso) return false;
+
+  const start = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    Number(match[1]),
+    Number(match[2]),
+    0,
+    0
+  );
+  return start.getTime() <= now.getTime();
+};
 
 export const BookingFlowScreen: React.FC<BookingFlowScreenProps> = ({ route, navigation }) => {
   const { facilityId, membershipId } = route.params || {};
@@ -330,34 +357,51 @@ export const BookingFlowScreen: React.FC<BookingFlowScreenProps> = ({ route, nav
     ];
   }, [activeMembership]);
 
-  const [selectedSlot, setSelectedSlot] = useState<SlotItem | undefined>(timeSlots[0]);
+  const initialSlot =
+    timeSlots.find((slot) => !isPastSlotForDate(slot.rawTime, dates[0].isoDate)) || timeSlots[0];
+  const [selectedSlot, setSelectedSlot] = useState<SlotItem | undefined>(initialSlot);
   const [activePeriod, setActivePeriod] = useState<SlotPeriod>(() =>
-    slotPeriod(timeSlots[0]?.rawTime)
+    slotPeriod(initialSlot?.rawTime)
   );
+
+  // Re-evaluate "past" slots every 30s so a screen left open across a slot
+  // boundary disables the slot without needing a manual refresh.
+  const [clockTick, setClockTick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setClockTick((tick) => tick + 1), 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (timeSlots.length > 0) {
-      setSelectedSlot(timeSlots[0]);
-      setActivePeriod(slotPeriod(timeSlots[0].rawTime));
+      // Never land on a slot that has already started today.
+      const firstOpen =
+        timeSlots.find((slot) => !isPastSlotForDate(slot.rawTime, targetISODate)) || timeSlots[0];
+      setSelectedSlot(firstOpen);
+      setActivePeriod(slotPeriod(firstOpen.rawTime));
     }
-  }, [timeSlots]);
+  }, [timeSlots, targetISODate]);
 
   // Time-first auto-selection: keep chosen time, switch to a free court if needed
   useEffect(() => {
     if (!selectedSlot) return;
     const courts = selectedActivity?.courts || [];
-    if (!isCourtFullAt(selectedCourt?.name, selectedSlot.rawTime)) return;
-    const firstFree = courts.find((c) => !isCourtFullAt(c.name, selectedSlot.rawTime));
-    if (firstFree) {
-      if (firstFree.id !== selectedCourt?.id) setSelectedCourt(firstFree);
-      return;
-    }
-    const next = timeSlots.find((slot) => freeCourtsAt(slot.rawTime) > 0);
-    if (next && next.id !== selectedSlot.id) {
+    const slotEnded = isPastSlotForDate(selectedSlot.rawTime, targetISODate);
+    const courtFull = isCourtFullAt(selectedCourt?.name, selectedSlot.rawTime);
+    if (!slotEnded && !courtFull) return;
+
+    const next = timeSlots.find(
+      (slot) => !isPastSlotForDate(slot.rawTime, targetISODate) && freeCourtsAt(slot.rawTime) > 0
+    );
+    if (!next) return;
+
+    if (next.id !== selectedSlot.id) {
       setSelectedSlot(next);
       setActivePeriod(slotPeriod(next.rawTime));
-      const firstFreeNext = courts.find((c) => !isCourtFullAt(c.name, next.rawTime));
-      if (firstFreeNext) setSelectedCourt(firstFreeNext);
+    }
+    const freeCourtForNext = courts.find((c) => !isCourtFullAt(c.name, next.rawTime));
+    if (freeCourtForNext && freeCourtForNext.id !== selectedCourt?.id) {
+      setSelectedCourt(freeCourtForNext);
     }
   }, [
     courtAvailability,
@@ -365,6 +409,8 @@ export const BookingFlowScreen: React.FC<BookingFlowScreenProps> = ({ route, nav
     selectedSlot,
     selectedActivity,
     timeSlots,
+    targetISODate,
+    clockTick,
     isCourtFullAt,
     freeCourtsAt,
   ]);
@@ -373,19 +419,23 @@ export const BookingFlowScreen: React.FC<BookingFlowScreenProps> = ({ route, nav
 
   // Bucket slots by period for the tabbed Time Deck Card
   const periodBuckets = useMemo(() => {
-    const buckets: Record<SlotPeriod, (SlotItem & { free: number; available: boolean })[]> = {
+    const buckets: Record<
+      SlotPeriod,
+      (SlotItem & { free: number; available: boolean; past: boolean })[]
+    > = {
       MORNING: [],
       AFTERNOON: [],
       EVENING: [],
     };
     for (const slot of timeSlots) {
       const free = freeCourtsAt(slot.rawTime);
-      const available = free > 0;
+      const past = isPastSlotForDate(slot.rawTime, targetISODate);
+      const available = free > 0 && !past;
       if (hideFull && !available) continue;
-      buckets[slotPeriod(slot.rawTime)].push({ ...slot, free, available });
+      buckets[slotPeriod(slot.rawTime)].push({ ...slot, free, available, past });
     }
     return buckets;
-  }, [timeSlots, freeCourtsAt, hideFull]);
+  }, [timeSlots, freeCourtsAt, hideFull, targetISODate, clockTick]);
 
   const availablePeriods = useMemo(
     () => (['MORNING', 'AFTERNOON', 'EVENING'] as SlotPeriod[]).filter((p) => periodBuckets[p].length > 0),
@@ -433,26 +483,38 @@ export const BookingFlowScreen: React.FC<BookingFlowScreenProps> = ({ route, nav
   const isBalanceSufficient = userCreditBalance >= requiredCredits;
   const isActivityIncluded = selectedActivity?.isIncludedInPlan !== false;
   const isSelectedCourtFull = isCourtFullAt(selectedCourt?.name, activeSlot?.rawTime);
+  const isActiveSlotPast = isPastSlotForDate(activeSlot?.rawTime, selectedDateObj.isoDate);
   const isBookingAllowed =
     isBalanceSufficient &&
     isActivityIncluded &&
     !isAlreadyBookedForSelectedSlot &&
     !isSelectedCourtFull &&
+    !isActiveSlotPast &&
     !isSubmitting;
 
-  const bookingBlockedReason = isAlreadyBookedForSelectedSlot
-    ? 'SLOT ALREADY BOOKED'
-    : isSelectedCourtFull
-      ? 'SELECTED COURT IS FULL'
-      : !isActivityIncluded
-        ? 'ACTIVITY NOT INCLUDED'
-        : !isBalanceSufficient
-          ? 'INSUFFICIENT CREDITS'
-          : undefined;
+  const bookingBlockedReason = isActiveSlotPast
+    ? 'SLOT HAS PASSED'
+    : isAlreadyBookedForSelectedSlot
+      ? 'SLOT ALREADY BOOKED'
+      : isSelectedCourtFull
+        ? 'SELECTED COURT IS FULL'
+        : !isActivityIncluded
+          ? 'ACTIVITY NOT INCLUDED'
+          : !isBalanceSufficient
+            ? 'INSUFFICIENT CREDITS'
+            : undefined;
 
   const handleConfirmSwipe = async () => {
     if (!facility) {
       Alert.alert('Facility Error', 'No facility selected.');
+      return;
+    }
+
+    if (isActiveSlotPast) {
+      Alert.alert(
+        'Slot Has Passed',
+        `${activeSlot.time} has already started today. Please choose a later time or another day.`
+      );
       return;
     }
 
@@ -855,13 +917,15 @@ export const BookingFlowScreen: React.FC<BookingFlowScreenProps> = ({ route, nav
               <View style={styles.timeGrid}>
                 {currentPeriodSlots.map((slot) => {
                   const isSelected = activeSlot.id === slot.id;
-                  const statusLabel = !slot.available
-                    ? 'FULL'
-                    : isGym
-                      ? 'OPEN'
-                      : slot.free === 1
-                        ? '1 COURT'
-                        : `${slot.free} COURTS`;
+                  const statusLabel = slot.past
+                    ? 'ENDED'
+                    : !slot.available
+                      ? 'FULL'
+                      : isGym
+                        ? 'OPEN'
+                        : slot.free === 1
+                          ? '1 COURT'
+                          : `${slot.free} COURTS`;
 
                   return (
                     <TouchableOpacity
@@ -900,7 +964,7 @@ export const BookingFlowScreen: React.FC<BookingFlowScreenProps> = ({ route, nav
                       <Text
                         style={[
                           styles.timeSlotSub,
-                          isSelected && { color: 'rgba(10,11,13,0.65)' },
+                          isSelected && { color: COLORS.onPrimaryMuted },
                           !slot.available && { color: COLORS.meta },
                         ]}
                       >
@@ -1089,7 +1153,7 @@ export const BookingFlowScreen: React.FC<BookingFlowScreenProps> = ({ route, nav
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -1285,7 +1349,7 @@ const styles = StyleSheet.create({
   },
   optionSelected: {
     borderColor: COLORS.primary,
-    backgroundColor: '#17110D',
+    backgroundColor: COLORS.emberPanel,
   },
   dateOptionLabel: {
     color: COLORS.muted,
@@ -1446,7 +1510,7 @@ const styles = StyleSheet.create({
     fontSize: 8,
   },
   periodTabCountActive: {
-    color: 'rgba(10,11,13,0.6)',
+    color: COLORS.onPrimaryMuted,
   },
   timeGrid: {
     flexDirection: 'row',
@@ -1587,8 +1651,8 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.full,
   },
   summaryStatusReady: {
-    borderColor: 'rgba(123,217,154,0.28)',
-    backgroundColor: 'rgba(123,217,154,0.08)',
+    borderColor: COLORS.successBorder,
+    backgroundColor: COLORS.successContainer,
   },
   summaryStatusText: {
     color: COLORS.muted,
@@ -1670,9 +1734,9 @@ const styles = StyleSheet.create({
     gap: 7,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(243,114,127,0.3)',
+    borderColor: COLORS.errorBorder,
     borderRadius: RADIUS.sm,
-    backgroundColor: 'rgba(243,114,127,0.08)',
+    backgroundColor: COLORS.errorMuted,
   },
   warningText: {
     flex: 1,
@@ -1744,7 +1808,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
   },
   bigBackSub: {
-    color: 'rgba(10,11,13,0.65)',
+    color: COLORS.onPrimaryMuted,
     fontFamily: FONTS.bold,
     fontSize: 10,
     lineHeight: 13,
@@ -1786,4 +1850,4 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     textAlign: 'center',
   },
-});
+}));

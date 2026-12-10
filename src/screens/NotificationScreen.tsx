@@ -9,7 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { useApp } from '../context/AppContext';
 import { AppBackground } from '../components/Background';
 import { ArenaEmptyState, DetailTopBar, PageHead } from '../components/ArenaUI';
@@ -90,7 +90,7 @@ export const NotificationScreen: React.FC<NotificationScreenProps> = ({ navigati
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   unreadCard: {
     borderColor: COLORS.line,
-    backgroundColor: '#17120E',
+    backgroundColor: COLORS.emberPanel,
   },
   iconBox: {
     width: 36,
@@ -158,4 +158,4 @@ const styles = StyleSheet.create({
     marginTop: 5,
     backgroundColor: COLORS.primary,
   },
-});
+}));

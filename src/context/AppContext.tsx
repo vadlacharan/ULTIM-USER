@@ -19,11 +19,12 @@ import {
   adaptTransaction,
 } from '../services/adapters';
 
-import { COLORS } from '../theme/theme';
+import { ThemeColors } from '../theme/theme';
+import { useTheme } from '../theme/ThemeProvider';
 
 interface AppContextType {
-  // Theme — single theme-agnostic "Ember on Black" system
-  colors: typeof COLORS;
+  // Active palette from ThemeProvider (Arena Night / Arena Daylight)
+  colors: ThemeColors;
 
   // Auth
   isAuthenticated: boolean;
@@ -92,6 +93,7 @@ const SECURE_TOKEN_KEY = 'ultim_auth_token';
 const SECURE_USER_KEY = 'ultim_auth_user';
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { colors } = useTheme();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isGuest, setIsGuest] = useState<boolean>(false);
   const [isBootstrapping, setIsBootstrapping] = useState<boolean>(true);
@@ -572,6 +574,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       ? (() => { const d = new Date(now); d.setDate(d.getDate() + 2); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })()
       : dateStr;
 
+    // A session whose start time has already arrived cannot be booked. The UI
+    // disables these slots, but guard here too so no caller can slip through.
+    const timeMatch = timeSlotLabel.match(/(\d{1,2}):(\d{2})/);
+    if (timeMatch) {
+      const slotStart = new Date(`${formattedDate}T00:00:00`);
+      slotStart.setHours(Number(timeMatch[1]), Number(timeMatch[2]), 0, 0);
+      if (slotStart.getTime() <= Date.now()) {
+        return {
+          success: false,
+          error: `The ${timeSlotLabel} slot has already started. Please choose a later time or another day.`,
+        };
+      }
+    }
+
     // Pick the pass that actually COVERS the session date — members often hold
     // consecutive passes (this month + next month), and the next pass must not
     // be chosen just because it isn't expired yet.
@@ -666,7 +682,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   return (
     <AppContext.Provider
       value={{
-        colors: COLORS,
+        colors,
         isAuthenticated,
         isGuest,
         continueAsGuest,

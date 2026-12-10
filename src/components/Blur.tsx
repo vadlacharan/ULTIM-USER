@@ -13,6 +13,7 @@ import { BlurView, ProgressiveBlurView } from '@sbaiahmed1/react-native-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONTS, SPACING } from '../theme/theme';
 import { useApp } from '../context/AppContext';
+import { useTheme } from '../theme/ThemeProvider';
 
 /**
  * Expo Go can't load the custom native blur module, so every glass surface
@@ -27,16 +28,17 @@ export const GlassBlur: React.FC<{
   style?: StyleProp<ViewStyle>;
   blurAmount?: number;
 }> = ({ style, blurAmount = 30 }) => {
+  const { isDark, colors } = useTheme();
   if (IS_EXPO_GO) return null;
   // Rounds = extra blur passes; Android's hardware blur is much more
   // expensive per pass, so it gets a shallower, cheaper configuration.
   const isIOS = Platform.OS === 'ios';
   return (
     <BlurView
-      blurType="systemUltraThinMaterialDark"
+      blurType={isDark ? 'systemUltraThinMaterialDark' : 'systemUltraThinMaterialLight'}
       blurAmount={isIOS ? Math.min(blurAmount, 24) : Math.min(blurAmount, 18)}
       blurRounds={isIOS ? 3 : 2}
-      reducedTransparencyFallbackColor="#0A0B0D"
+      reducedTransparencyFallbackColor={colors.background}
       style={style ?? StyleSheet.absoluteFill}
     />
   );
@@ -64,37 +66,31 @@ export const ProgressiveBlur: React.FC<ProgressiveBlurProps> = ({
   intensity = 32,
   style,
 }) => {
+  const { isDark, colors } = useTheme();
   const solidHeight = Math.max(height - fadeHeight, 8);
   const startOffset = Math.min(Math.max(solidHeight / height, 0), 0.95);
 
   // The scrim gradient is rendered on both platforms — in Expo Go it IS the
   // header material, and in native builds it sits over a lighter blur so the
   // two versions read the same.
+  const scrim = (opacity: number) =>
+    isDark ? `rgba(10,11,13,${opacity})` : `rgba(247,243,236,${opacity})`;
+
   const scrimColors: [string, string, string, string] = IS_EXPO_GO
-    ? [
-        'rgba(10,11,13,0.96)',
-        'rgba(10,11,13,0.80)',
-        'rgba(10,11,13,0.36)',
-        'rgba(10,11,13,0)',
-      ]
-    : [
-        'rgba(10,11,13,0.86)',
-        'rgba(10,11,13,0.62)',
-        'rgba(10,11,13,0.24)',
-        'rgba(10,11,13,0)',
-      ];
+    ? [scrim(0.96), scrim(0.8), scrim(0.36), scrim(0)]
+    : [scrim(0.86), scrim(0.62), scrim(0.24), scrim(0)];
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
       {!IS_EXPO_GO && (
         <ProgressiveBlurView
-          blurType="dark"
+          blurType={isDark ? 'dark' : 'light'}
           blurAmount={Platform.OS === 'ios' ? Math.min(intensity, 28) : Math.min(intensity, 20)}
           blurRounds={Platform.OS === 'ios' ? 3 : 2}
           direction="blurredTopClearBottom"
           startOffset={startOffset}
-          overlayColor="rgba(10,11,13,0.20)"
-          reducedTransparencyFallbackColor="#0A0B0D"
+          overlayColor={isDark ? 'rgba(10,11,13,0.20)' : 'rgba(247,243,236,0.20)'}
+          reducedTransparencyFallbackColor={colors.background}
           style={StyleSheet.absoluteFill}
         />
       )}

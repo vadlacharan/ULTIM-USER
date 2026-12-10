@@ -12,7 +12,7 @@ import Animated, {
   interpolate,
   Extrapolation,
 } from 'react-native-reanimated';
-import { COLORS, FONTS, MOTION, RADIUS } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, MOTION, RADIUS } from '../theme/theme';
 import { useApp } from '../context/AppContext';
 import { CreditIcon } from './CreditIcon';
 
@@ -196,7 +196,7 @@ export const SwipeToBook: React.FC<SwipeToBookProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     height: 64,
     borderRadius: RADIUS.full,
@@ -251,4 +251,4 @@ const styles = StyleSheet.create({
     zIndex: 2,
     elevation: 4,
   },
-});
+}));

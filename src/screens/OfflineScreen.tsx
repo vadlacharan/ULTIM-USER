@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { useApp } from '../context/AppContext';
 import { AppBackground } from '../components/Background';
 import { CreditIcon } from '../components/CreditIcon';
@@ -90,7 +90,7 @@ export const OfflineScreen: React.FC<OfflineScreenProps> = ({ onRetry }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -111,9 +111,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderWidth: 1,
-    borderColor: 'rgba(243,114,127,0.3)',
+    borderColor: COLORS.errorBorder,
     borderRadius: RADIUS.full,
-    backgroundColor: 'rgba(243,114,127,0.10)',
+    backgroundColor: COLORS.errorMuted,
   },
   offlineDot: {
     width: 5,
@@ -199,4 +199,4 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 18,
   },
-});
+}));

@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { Booking } from '../types';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
@@ -224,7 +224,7 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({ visible, booking, onCl
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.74)',
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 4,
     borderRadius: RADIUS.full,
-    backgroundColor: 'rgba(123,217,154,0.1)',
+    backgroundColor: COLORS.successContainer,
   },
   statusDot: {
     width: 5,
@@ -439,4 +439,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 0.5,
   },
-});
+}));

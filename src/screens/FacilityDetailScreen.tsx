@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { WebView } from 'react-native-webview';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { getActivityIcon } from '../utils/activityIcons';
 import { NoticeBanner } from '../components/NoticeBanner';
 import { useApp } from '../context/AppContext';
@@ -321,7 +321,7 @@ export const FacilityDetailScreen: React.FC<FacilityDetailScreenProps> = ({
                     galleryRef.current?.scrollToIndex({ index: next, animated: true });
                   }}
                 >
-                  <Ionicons name="chevron-back" size={18} color={COLORS.paper} />
+                  <Ionicons name="chevron-back" size={18} color={COLORS.onImage} />
                 </Pressable>
                 <Pressable
                   style={[styles.galleryArrow, { right: 10 }]}
@@ -331,7 +331,7 @@ export const FacilityDetailScreen: React.FC<FacilityDetailScreenProps> = ({
                     galleryRef.current?.scrollToIndex({ index: next, animated: true });
                   }}
                 >
-                  <Ionicons name="chevron-forward" size={18} color={COLORS.paper} />
+                  <Ionicons name="chevron-forward" size={18} color={COLORS.onImage} />
                 </Pressable>
               </>
             )}
@@ -679,7 +679,7 @@ export const FacilityDetailScreen: React.FC<FacilityDetailScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -751,7 +751,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.16)',
   },
   galleryCountText: {
-    color: COLORS.paper,
+    color: COLORS.onImage,
     fontFamily: FONTS.extraBold,
     fontSize: 9,
     letterSpacing: 0.7,
@@ -1076,8 +1076,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
   planCardFeatured: {
-    borderColor: 'rgba(255,106,26,0.64)',
-    backgroundColor: '#17110D',
+    borderColor: COLORS.emberBorder,
+    backgroundColor: COLORS.emberPanel,
   },
   planHead: {
     flexDirection: 'row',
@@ -1174,4 +1174,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
   },
-});
+}));

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, RADIUS } from '../../theme/theme';
+import { createThemedStyles, COLORS, RADIUS } from '../../theme/theme';
 import { AnimatedPressable } from './AnimatedPressable';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -41,7 +41,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
   style,
 }) => {
   const resolvedIconSize = iconSize ?? Math.round(size * 0.44);
-  const resolvedIconColor = iconColor ?? (gradientColors ? COLORS.onPrimary : '#FFF');
+  const resolvedIconColor = iconColor ?? (gradientColors ? COLORS.onPrimary : COLORS.paper);
   const circleStyle = {
     width: size,
     height: size,
@@ -76,9 +76,9 @@ export const IconButton: React.FC<IconButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

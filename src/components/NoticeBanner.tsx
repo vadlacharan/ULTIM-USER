@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 
 interface NoticeBannerProps {
   message?: string;
@@ -16,7 +16,7 @@ export const NoticeBanner: React.FC<NoticeBannerProps> = ({
   </View>
 );
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -36,4 +36,4 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     lineHeight: 17,
   },
-});
+}));

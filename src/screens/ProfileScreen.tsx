@@ -8,17 +8,19 @@ import {
   RefreshControl,
   TouchableOpacity,
   Linking,
+  Switch,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { SUPPORT_EMAIL } from './LegalScreen';
 import { useTabBarClearance } from '../navigation/BlurTabBar';
 import { CreditIcon } from '../components/CreditIcon';
 import { GradientButton, IconButton, OutlineButton } from '../components/buttons';
 import { useApp } from '../context/AppContext';
+import { useTheme } from '../theme/ThemeProvider';
 import { AppBackground } from '../components/Background';
 import { PageHead } from '../components/ArenaUI';
 
@@ -64,6 +66,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
     deleteAccount,
     colors,
   } = useApp();
+  const { mode, setMode } = useTheme();
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const insets = useSafeAreaInsets();
   const tabBarClearance = useTabBarClearance();
@@ -277,12 +280,37 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
             </View>
           </>
         )}
+
+        <Text style={styles.sectionLabel}>APPEARANCE</Text>
+        <View style={styles.menu}>
+          <View style={[styles.menuRow, styles.appearanceRow]}>
+            <Ionicons
+              name={mode === 'dark' ? 'moon-outline' : 'sunny-outline'}
+              size={18}
+              color={COLORS.primary}
+            />
+            <View style={styles.menuCopy}>
+              <Text style={styles.menuTitle}>Light mode</Text>
+              <Text style={styles.menuNote}>
+                {mode === 'dark' ? 'Arena Night — dark stage' : 'Arena Daylight — warm paper'}
+              </Text>
+            </View>
+            <Switch
+              value={mode === 'light'}
+              onValueChange={(enabled) => setMode(enabled ? 'light' : 'dark')}
+              trackColor={{ false: COLORS.surfaceHighest, true: COLORS.primary }}
+              thumbColor="#FFFFFF"
+              ios_backgroundColor={COLORS.surfaceHighest}
+              accessibilityLabel="Toggle light mode"
+            />
+          </View>
+        </View>
       </ScrollView>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -338,7 +366,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,106,26,0.5)',
+    borderColor: COLORS.primaryBorder,
     backgroundColor: COLORS.surfaceBright,
   },
   avatarText: {
@@ -432,6 +460,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
+  appearanceRow: {
+    minHeight: 66,
+  },
   menuRowBorder: {
     borderBottomWidth: 1,
     borderBottomColor: COLORS.lineSoft,
@@ -464,4 +495,4 @@ const styles = StyleSheet.create({
   logoutWrap: {
     marginTop: 14,
   },
-});
+}));

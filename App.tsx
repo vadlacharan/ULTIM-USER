@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { enableFreeze } from 'react-native-screens';
-import { NavigationContainer, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import {
@@ -24,7 +24,7 @@ import { RootNavigator } from './src/navigation/RootNavigator';
 import { AnimatedSplash } from './src/components/AnimatedSplash';
 import { ForceUpdateScreen, OptionalUpdateSheet } from './src/components/AppUpdateGate';
 import { useAppUpdate } from './src/hooks/useAppUpdate';
-import { COLORS } from './src/theme/theme';
+import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 import type { AppUpdateDecision } from './src/services/appUpdates';
 
 // Keep native splash visible while JS bundle + fonts load
@@ -47,16 +47,18 @@ function MainAppContent({
   const [showAnimatedSplash, setShowAnimatedSplash] = useState(true);
   const [appReady, setAppReady] = useState(false);
   const { colors } = useApp();
+  const { isDark } = useTheme();
 
+  const baseTheme = isDark ? DarkTheme : DefaultTheme;
   const navTheme = {
-    ...DarkTheme,
+    ...baseTheme,
     colors: {
-      ...DarkTheme.colors,
-      background: COLORS.background,
-      card: COLORS.surfaceContainer,
-      text: COLORS.onSurface,
-      border: COLORS.surfaceHigh,
-      primary: COLORS.primary,
+      ...baseTheme.colors,
+      background: colors.background,
+      card: colors.surfaceContainer,
+      text: colors.onSurface,
+      border: colors.surfaceHigh,
+      primary: colors.primary,
     },
   };
 
@@ -69,6 +71,12 @@ function MainAppContent({
 
   return (
     <View style={[styles.rootView, { backgroundColor: colors.background }]} onLayout={onLayout}>
+      {/* The brand splash is always dark, so keep light status icons over it. */}
+      <StatusBar
+        style={showAnimatedSplash || isDark ? 'light' : 'dark'}
+        backgroundColor="transparent"
+        translucent
+      />
       <NavigationContainer theme={navTheme}>
         <RootNavigator />
       </NavigationContainer>
@@ -129,6 +137,18 @@ function AppBootstrap() {
   );
 }
 
+function AppShell() {
+  const { colors } = useTheme();
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
+      <SafeAreaProvider>
+        <AppBootstrap />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
 export default function App() {
   const [fontsLoaded] = useFonts({
     BarlowCondensed_500Medium,
@@ -145,12 +165,9 @@ export default function App() {
   if (!fontsLoaded) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.background }}>
-      <SafeAreaProvider>
-        <StatusBar style="light" backgroundColor="transparent" translucent />
-        <AppBootstrap />
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <ThemeProvider>
+      <AppShell />
+    </ThemeProvider>
   );
 }
 

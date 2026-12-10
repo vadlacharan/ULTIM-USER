@@ -1,18 +1,24 @@
 import React from 'react';
 import { ActivityIndicator, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONTS, RADIUS } from '../../theme/theme';
+import { createThemedStyles, getActiveColors, FONTS, RADIUS } from '../../theme/theme';
 import { AnimatedPressable } from './AnimatedPressable';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 export type GradientButtonVariant = 'primary' | 'danger' | 'dark' | 'success';
 
-const VARIANT_COLORS: Record<GradientButtonVariant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: COLORS.primary, fg: COLORS.onPrimary, border: COLORS.primary },
-  danger: { bg: 'rgba(243,114,127,0.12)', fg: COLORS.error, border: 'rgba(243,114,127,0.4)' },
-  dark: { bg: COLORS.surfaceBright, fg: COLORS.paper, border: COLORS.line },
-  success: { bg: COLORS.success, fg: COLORS.onPrimary, border: COLORS.success },
+const variantColors = (): Record<
+  GradientButtonVariant,
+  { bg: string; fg: string; border: string }
+> => {
+  const colors = getActiveColors();
+  return {
+    primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
+    danger: { bg: colors.errorMuted, fg: colors.error, border: colors.errorBorder },
+    dark: { bg: colors.surfaceBright, fg: colors.paper, border: colors.line },
+    success: { bg: colors.success, fg: colors.onPrimary, border: colors.success },
+  };
 };
 
 interface GradientButtonProps {
@@ -47,7 +53,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   style,
   textStyle,
 }) => {
-  const palette = VARIANT_COLORS[variant];
+  const palette = variantColors()[variant];
 
   return (
     <AnimatedPressable
@@ -91,7 +97,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   fullWidth: {
     width: '100%',
   },
@@ -129,4 +135,4 @@ const styles = StyleSheet.create({
   iconRight: {
     marginLeft: 8,
   },
-});
+}));

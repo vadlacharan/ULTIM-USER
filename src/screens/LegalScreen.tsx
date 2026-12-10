@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { DetailTopBar, PageHead } from '../components/ArenaUI';
 import { useApp } from '../context/AppContext';
 import { AppBackground } from '../components/Background';
@@ -180,7 +180,7 @@ export const LegalScreen: React.FC<LegalScreenProps> = ({ navigation, route }) =
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -238,4 +238,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     textAlign: 'center',
   },
-});
+}));

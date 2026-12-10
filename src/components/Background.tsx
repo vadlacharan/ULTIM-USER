@@ -1,21 +1,23 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { COLORS } from '../theme/theme';
+import { createThemedStyles, COLORS } from '../theme/theme';
+import { useTheme } from '../theme/ThemeProvider';
 
 /**
- * Arena Night backdrop — a single, flat near-black stage. The reference
- * handoff deliberately avoids broad gradients: imagery and orange accents
- * carry the depth instead.
+ * Flat stage behind every screen. Warm paper in Arena Daylight, near-black in
+ * Arena Night. Imagery and orange accents carry the depth in both themes.
  */
-const AppBackgroundComponent: React.FC = () => (
-  <View pointerEvents="none" style={styles.base} />
-);
+const AppBackgroundComponent: React.FC = () => {
+  // Subscribe so the memoized backdrop repaints when the theme changes.
+  useTheme();
+  return <View pointerEvents="none" style={styles.base} />;
+};
 
 export const AppBackground = React.memo(AppBackgroundComponent);
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   base: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: COLORS.background,
   },
-});
+}));

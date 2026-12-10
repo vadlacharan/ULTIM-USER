@@ -16,7 +16,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { Header, useHeaderLayout } from '../components/Header';
 import { useTabBarClearance } from '../navigation/BlurTabBar';
 import { FacilityCard } from '../components/FacilityCard';
@@ -535,7 +535,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -812,7 +812,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.error,
     borderRadius: RADIUS.default,
-    backgroundColor: 'rgba(243,114,127,0.05)',
+    backgroundColor: COLORS.errorMuted,
   },
   errorTitle: {
     marginTop: 8,
@@ -837,4 +837,4 @@ const styles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 0.9,
   },
-});
+}));

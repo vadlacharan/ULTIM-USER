@@ -16,6 +16,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONTS, RADIUS, SPACING } from '../theme/theme';
 import { useApp } from '../context/AppContext';
+import { useTheme } from '../theme/ThemeProvider';
 import { AppBackground } from '../components/Background';
 import { GradientButton } from '../components/buttons';
 
@@ -159,6 +160,7 @@ export const AuthScreen: React.FC<{ navigation?: any }> = ({ navigation }) => {
     isLoading,
     colors,
   } = useApp();
+  const { isDark } = useTheme();
 
   // Signed in while browsing as a guest (Auth was pushed over the tabs) —
   // pop straight back into the app.
@@ -316,7 +318,10 @@ export const AuthScreen: React.FC<{ navigation?: any }> = ({ navigation }) => {
         style={[styles.root, { backgroundColor: colors.background }]}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+        <StatusBar
+          barStyle={isDark ? 'light-content' : 'dark-content'}
+          backgroundColor={colors.background}
+        />
         <AppBackground />
         <View
           style={{
@@ -412,7 +417,10 @@ export const AuthScreen: React.FC<{ navigation?: any }> = ({ navigation }) => {
       style={[styles.root, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <AppBackground />
       <ScrollView
         contentContainerStyle={[
@@ -461,9 +469,9 @@ export const AuthScreen: React.FC<{ navigation?: any }> = ({ navigation }) => {
           </View>
         )}
         {notice && (
-          <View style={[styles.banner, styles.bannerSuccess, { borderColor: '#22c55e55' }]}>
-            <Ionicons name="checkmark-circle" size={16} color="#22c55e" />
-            <Text style={[styles.bannerText, { color: '#22c55e' }]}>{notice}</Text>
+          <View style={[styles.banner, styles.bannerSuccess, { borderColor: `${colors.success}55` }]}>
+            <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+            <Text style={[styles.bannerText, { color: colors.success }]}>{notice}</Text>
           </View>
         )}
 

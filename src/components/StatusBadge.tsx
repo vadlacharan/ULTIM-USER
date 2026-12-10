@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONTS, RADIUS } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS } from '../theme/theme';
 
 interface StatusBadgeProps {
   label: string;
@@ -13,21 +13,21 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ label, type = 'active'
   let borderColor = COLORS.primaryBorder;
 
   if (type === 'ongoing' || type === 'active') {
-    bgColor = 'rgba(123,217,154,0.10)';
+    bgColor = COLORS.successContainer;
     textColor = COLORS.success;
-    borderColor = 'rgba(123,217,154,0.28)';
+    borderColor = COLORS.successBorder;
   } else if (type === 'past') {
-    bgColor = 'rgba(255,255,255,0.04)';
+    bgColor = COLORS.surfaceHigh;
     textColor = COLORS.muted;
     borderColor = COLORS.line;
   } else if (type === 'notice') {
-    bgColor = 'rgba(255,106,26,0.08)';
+    bgColor = COLORS.primaryMuted;
     textColor = COLORS.secondary;
     borderColor = COLORS.primaryBorder;
   } else if (type === 'teal') {
     bgColor = COLORS.successContainer;
     textColor = COLORS.success;
-    borderColor = 'rgba(123,217,154,0.28)';
+    borderColor = COLORS.successBorder;
   }
 
   return (
@@ -37,7 +37,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ label, type = 'active'
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -51,4 +51,4 @@ const styles = StyleSheet.create({
     lineHeight: 11,
     letterSpacing: 0.7,
   },
-});
+}));

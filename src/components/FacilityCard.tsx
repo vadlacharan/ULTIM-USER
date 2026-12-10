@@ -10,7 +10,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS } from '../theme/theme';
+import { useTheme } from '../theme/ThemeProvider';
 import { Facility } from '../types';
 
 const FALLBACK_IMAGES: Record<string, any> = {
@@ -45,6 +46,7 @@ const FacilityCardComponent: React.FC<FacilityCardProps> = ({
   style,
   index = 0,
 }) => {
+  useTheme();
   const [imgFailed, setImgFailed] = useState<boolean>(false);
 
   const imageUri =
@@ -134,7 +136,7 @@ const propsEqual = (prev: FacilityCardProps, next: FacilityCardProps) =>
 
 export const FacilityCard = React.memo(FacilityCardComponent, propsEqual);
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   fluid: {
     flex: 1,
   },
@@ -221,4 +223,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
     textTransform: 'uppercase',
   },
-});
+}));

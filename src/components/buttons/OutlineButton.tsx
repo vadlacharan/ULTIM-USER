@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONTS } from '../../theme/theme';
+import { createThemedStyles, COLORS, FONTS } from '../../theme/theme';
 import { AnimatedPressable } from './AnimatedPressable';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -78,7 +78,7 @@ export const OutlineButton: React.FC<OutlineButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   fullWidth: {
     width: '100%',
   },
@@ -116,4 +116,4 @@ const styles = StyleSheet.create({
   iconRight: {
     marginLeft: 7,
   },
-});
+}));

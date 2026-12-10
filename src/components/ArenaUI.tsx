@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONTS, RADIUS } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS } from '../theme/theme';
 import { AnimatedPressable } from './buttons/AnimatedPressable';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -144,7 +144,7 @@ export const InlineAction: React.FC<{
   </AnimatedPressable>
 );
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   brand: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: COLORS.line,
     borderRadius: RADIUS.default,
-    backgroundColor: 'rgba(255,255,255,0.012)',
+    backgroundColor: COLORS.surface,
   },
   emptyTitle: {
     color: COLORS.paper,
@@ -330,4 +330,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.9,
     textTransform: 'uppercase',
   },
-});
+}));

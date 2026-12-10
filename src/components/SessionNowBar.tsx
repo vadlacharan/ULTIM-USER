@@ -2,7 +2,7 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS, SHADOWS } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SHADOWS } from '../theme/theme';
 import { useApp } from '../context/AppContext';
 import { IconButton } from './buttons';
 import { Booking } from '../types';
@@ -72,7 +72,7 @@ const SessionNowBarComponent: React.FC<SessionNowBarProps> = ({ booking, onQrPre
 
 export const SessionNowBar = React.memo(SessionNowBarComponent);
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   shell: {
     position: 'absolute',
     left: 0,
@@ -127,4 +127,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: COLORS.primary,
   },
-});
+}));

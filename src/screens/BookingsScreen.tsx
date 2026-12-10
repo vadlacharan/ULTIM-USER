@@ -14,7 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import Reanimated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { useTabBarClearance } from '../navigation/BlurTabBar';
 import { QRCodeModal } from '../components/QRCodeModal';
 import { CreditIcon } from '../components/CreditIcon';
@@ -345,7 +345,7 @@ export const BookingsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   },
   bookingCardExpired: {
     borderColor: COLORS.lineSoft,
-    backgroundColor: '#0E0F11',
+    backgroundColor: COLORS.surfaceDim,
   },
   dateRail: {
     width: 82,
@@ -415,11 +415,11 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRightWidth: 1,
     borderRightColor: COLORS.line,
-    backgroundColor: '#17120E',
+    backgroundColor: COLORS.emberPanel,
   },
   dateRailExpired: {
     borderRightColor: COLORS.lineSoft,
-    backgroundColor: '#111214',
+    backgroundColor: COLORS.surfaceDim,
   },
   dateMonth: {
     color: COLORS.primary,
@@ -576,4 +576,4 @@ const styles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 1,
   },
-});
+}));

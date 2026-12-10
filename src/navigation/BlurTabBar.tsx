@@ -3,7 +3,8 @@ import { StyleSheet, Text, View, Pressable } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONTS } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS } from '../theme/theme';
+import { useTheme } from '../theme/ThemeProvider';
 
 export const TAB_BAR_HEIGHT = 64;
 
@@ -32,7 +33,10 @@ const TabButton: React.FC<{
   icon: any;
   onPress: () => void;
   onLongPress: () => void;
-}> = React.memo(({ focused, label, icon, onPress, onLongPress }) => (
+}> = React.memo(({ focused, label, icon, onPress, onLongPress }) => {
+  useTheme();
+
+  return (
   <Pressable
     accessibilityRole="button"
     accessibilityState={focused ? { selected: true } : {}}
@@ -54,9 +58,11 @@ const TabButton: React.FC<{
       {label}
     </Text>
   </Pressable>
-));
+  );
+});
 
 export const BlurTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
+  useTheme();
   const insets = useSafeAreaInsets();
 
   return (
@@ -96,7 +102,7 @@ export const BlurTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) =
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   bar: {
     position: 'absolute',
     left: 0,
@@ -135,4 +141,4 @@ const styles = StyleSheet.create({
     lineHeight: 12,
     letterSpacing: 0.2,
   },
-});
+}));

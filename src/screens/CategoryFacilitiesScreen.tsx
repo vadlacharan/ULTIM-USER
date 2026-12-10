@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { getActivityIcon } from '../utils/activityIcons';
 import { FacilityCard } from '../components/FacilityCard';
 import { RoundIconButton, ArenaEmptyState, Eyebrow } from '../components/ArenaUI';
@@ -360,7 +360,7 @@ export const CategoryFacilitiesScreen: React.FC<CategoryFacilitiesScreenProps> =
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -547,4 +547,4 @@ const styles = StyleSheet.create({
     letterSpacing: 1.4,
     textAlign: 'center',
   },
-});
+}));

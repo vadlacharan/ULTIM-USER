@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONTS, RADIUS } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS } from '../theme/theme';
 import { useApp } from '../context/AppContext';
 import { BlurHeader } from './Blur';
 import { ArenaBrand } from './ArenaUI';
@@ -83,7 +83,7 @@ const HeaderComponent: React.FC<HeaderProps> = ({
 
 export const Header = React.memo(HeaderComponent);
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   headerContainer: {
     flex: 1,
     flexDirection: 'row',
@@ -182,4 +182,4 @@ const styles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 0.8,
   },
-});
+}));

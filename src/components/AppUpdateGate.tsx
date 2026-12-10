@@ -14,7 +14,7 @@ import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedPressable } from './buttons/AnimatedPressable';
 import { openStoreListing, type AppUpdateDecision } from '../services/appUpdates';
-import { COLORS, FONTS, GRADIENTS, RADIUS } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, GRADIENTS, RADIUS } from '../theme/theme';
 
 type UpdateGateProps = {
   decision: AppUpdateDecision;
@@ -248,7 +248,7 @@ export const OptionalUpdateSheet: React.FC<UpdateGateProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   forceRoot: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -549,4 +549,4 @@ const styles = StyleSheet.create({
   sheetPrimary: {
     flex: 1.35,
   },
-});
+}));

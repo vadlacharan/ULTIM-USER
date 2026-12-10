@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { useTabBarClearance } from '../navigation/BlurTabBar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MembershipCard } from '../components/MembershipCard';
@@ -209,7 +209,7 @@ export const AccessScreen: React.FC<AccessScreenProps> = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -338,4 +338,4 @@ const styles = StyleSheet.create({
   retryBtn: {
     marginTop: 12,
   },
-});
+}));

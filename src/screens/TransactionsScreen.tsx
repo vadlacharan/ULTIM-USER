@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
 import { DetailTopBar, ArenaEmptyState, Eyebrow } from '../components/ArenaUI';
 import { useApp } from '../context/AppContext';
 import { AppBackground } from '../components/Background';
@@ -146,7 +146,7 @@ export const TransactionsScreen: React.FC<TransactionsScreenProps> = ({ navigati
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -295,4 +295,4 @@ const styles = StyleSheet.create({
     fontSize: 8,
     letterSpacing: 0.8,
   },
-});
+}));

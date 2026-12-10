@@ -9,7 +9,7 @@ import Animated, {
   Easing,
   FadeInDown,
 } from 'react-native-reanimated';
-import { COLORS, FONTS, RADIUS } from '../theme/theme';
+import { createThemedStyles, COLORS, FONTS, RADIUS } from '../theme/theme';
 import { UserMembership } from '../types';
 import { CreditIcon } from './CreditIcon';
 
@@ -140,7 +140,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   card: {
     gap: 13,
     padding: 16,
@@ -150,12 +150,12 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
   cardActive: {
-    borderColor: 'rgba(255,106,26,0.48)',
-    backgroundColor: '#17110D',
+    borderColor: COLORS.emberBorder,
+    backgroundColor: COLORS.emberPanel,
   },
   cardExpired: {
     borderColor: COLORS.lineSoft,
-    backgroundColor: '#0E0F11',
+    backgroundColor: COLORS.surfaceDim,
     opacity: 0.9,
   },
   head: {
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.full,
   },
   statusActive: {
-    backgroundColor: 'rgba(123,217,154,0.10)',
+    backgroundColor: COLORS.successContainer,
   },
   statusExpired: {
     borderWidth: 1,
@@ -320,4 +320,4 @@ const styles = StyleSheet.create({
     lineHeight: 13,
     letterSpacing: 0.7,
   },
-});
+}));
